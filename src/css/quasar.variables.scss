@@ -12,14 +12,16 @@
 // to match your app's branding.
 // Tip: Use the "Theme Builder" on Quasar's documentation website.
 
-$primary: #1976d2;
-$secondary: #26a69a;
-$accent: #9c27b0;
+// src/css/quasar.variables.scss
 
-$dark: #1d1d1d;
-$dark-page: #121212;
+$primary   : #171717;
+$secondary : #3c4446;
+$accent    : #fd6e90;
 
-$positive: #21ba45;
-$negative: #c10015;
-$info: #31ccec;
-$warning: #f2c037;
+$dark      : #1d1d1d;
+$dark-page : #121212;
+
+$positive  : #7bdb96;
+$negative  : #cb4448;
+$info      : #7fd9eb;
+$warning   : #f5d376;

@@ -1,22 +1,45 @@
 <template>
-  <q-layout view="lHh Lpr lFf">
-    <q-header elevated>
+  <q-layout view="hHh lpR fFf">
+    <q-header class="bg-primary text-white" height-hint="98">
       <q-toolbar>
-        <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
+        <q-toolbar-title>
+          {{ title }}
+        </q-toolbar-title>
+        <!-- ถ้า login แล้ว -->
+        <q-btn v-if="isLoggedIn" flat no-caps to="/setting">
+          <div class="q-gutter-xs">
+            <q-badge v-if="isAdmin" color="green" label="Admin"></q-badge>
+            <span class="q-mr-sm">{{ authStore.user?.name }}</span>
+          </div>
+          <q-avatar size="32px">
+            <img :src="authStore.user?.profileUrl" alt="profile" />
+          </q-avatar>
+        </q-btn>
 
-        <q-toolbar-title> Quasar App </q-toolbar-title>
-
-        <div>Quasar v{{ $q.version }}</div>
+        <!-- ถ้ายังไม่ login -->
+        <template v-else>
+          <q-btn flat no-caps label="Log in" to="/log-in" />
+          <q-btn
+            unelevated
+            no-caps
+            color="accent"
+            label="Register"
+            to="/register"
+            class="q-ml-sm"
+          />
+        </template>
       </q-toolbar>
+
+      <!-- เมนู -->
+      <q-tabs align="left">
+        <!-- รายการอนิเมะ -->
+        <q-route-tab to="/" label="Anime list" />
+        <!-- ค้นหาอนิเมะ -->
+        <q-route-tab to="/explore" label="explore" />
+        <!-- เมนูเฉพาะ admin -->
+        <q-route-tab v-if="isAdmin" to="/admin" label="Manage" />
+      </q-tabs>
     </q-header>
-
-    <q-drawer v-model="leftDrawerOpen" show-if-above bordered>
-      <q-list>
-        <q-item-label header> Essential Links </q-item-label>
-
-        <EssentialLink v-for="link in linksList" :key="link.label" v-bind="link" />
-      </q-list>
-    </q-drawer>
 
     <q-page-container>
       <router-view />
@@ -25,57 +48,12 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import EssentialLink from '@/components/EssentialLink.vue'
+import { computed } from 'vue'
+import { useAuthStore } from '@/stores/authStore'
 
-const linksList = [
-  {
-    label: 'Docs',
-    caption: 'quasar.dev',
-    icon: 'school',
-    link: 'https://quasar.dev',
-  },
-  {
-    label: 'GitHub',
-    caption: 'github.com/quasarframework',
-    icon: 'code',
-    link: 'https://github.com/quasarframework',
-  },
-  {
-    label: 'Discord Chat Channel',
-    caption: 'chat.quasar.dev',
-    icon: 'chat',
-    link: 'https://chat.quasar.dev',
-  },
-  {
-    label: 'Forum',
-    caption: 'forum.quasar.dev',
-    icon: 'record_voice_over',
-    link: 'https://forum.quasar.dev',
-  },
-  {
-    label: 'Twitter',
-    caption: '@quasarframework',
-    icon: 'rss_feed',
-    link: 'https://twitter.quasar.dev',
-  },
-  {
-    label: 'Facebook',
-    caption: '@QuasarFramework',
-    icon: 'public',
-    link: 'https://facebook.quasar.dev',
-  },
-  {
-    label: 'Quasar Awesome',
-    caption: 'Community Quasar projects',
-    icon: 'favorite',
-    link: 'https://awesome.quasar.dev',
-  },
-]
+const title = import.meta.env.QCLI_APP_TITLE
+const authStore = useAuthStore()
 
-const leftDrawerOpen = ref(false)
-
-function toggleLeftDrawer() {
-  leftDrawerOpen.value = !leftDrawerOpen.value
-}
+const isLoggedIn = computed(() => authStore.isAuthenticated)
+const isAdmin = computed(() => isLoggedIn.value && authStore.role === 'admin')
 </script>

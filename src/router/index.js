@@ -7,6 +7,7 @@ import {
 } from 'vue-router'
 
 import routes from './routes.js'
+import { useAuthStore } from '@/stores/authStore.js'
 
 /*
  * If not building with SSR mode, you can
@@ -32,6 +33,27 @@ export default defineRouter((/* { store, ssrContext } */) => {
     // quasar.conf.js -> build -> vueRouterMode
     // quasar.conf.js -> build -> publicPath
     history: createHistory(import.meta.env.QUASAR_VUE_ROUTER_BASE),
+  })
+
+  Router.beforeEach((to) => {
+    const authStore = useAuthStore()
+
+    // validateSession
+    const loggedIn = authStore.validateSession()
+
+    if (to.meta.requiresAuth && !loggedIn) {
+      return { path: '/log-in', query: { redirect: to.fullPath } }
+    }
+
+    if (to.meta.guestOnly && loggedIn) {
+      return '/'
+    }
+
+    if (to.meta.roles && !to.meta.roles.includes(authStore.role)) {
+      return '/'
+    }
+
+    return true
   })
 
   return Router
